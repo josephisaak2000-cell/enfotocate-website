@@ -1,0 +1,1450 @@
+<!doctype html>
+<html lang="de">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enfotocate - Photography Portfolio</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Crimson+Text:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: #2d3748;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-family: 'Crimson Text', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #ff6b35;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .logo:hover {
+            color: #f7931e;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4a5568;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #ff6b35;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background: #ff6b35;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Mobile menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #4a5568;
+            cursor: pointer;
+        }
+
+        /* ===== Hero Section ===== */
+        .hero {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 50%, #ffb347 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* ===== Hintergrund ===== */
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="10" cy="60" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            filter: brightness(0.7);
+            z-index: 0;
+        }
+
+        /* ===== Schwebende Kamera ===== */
+        .floating-camera {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            font-size: 6rem;
+            color: rgba(255, 255, 255, 0.3);
+            top: 20%;
+            left: 25%;
+            transform: translateZ(0);
+            will-change: transform, opacity;
+            animation: floatCamera 10s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ===== Fokusrahmen ===== */
+        .focus-frame {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%) translateZ(0);
+            will-change: transform, opacity;
+            animation: pulseFrame 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .focus-frame::before,
+        .focus-frame::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .focus-frame::before {
+            top: -3px;
+            left: -3px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .focus-frame::after {
+            bottom: -3px;
+            right: -3px;
+            border-left: none;
+            border-top: none;
+        }
+
+        /* ===== Blendenring ===== */
+        .aperture-ring {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) translateZ(0);
+            will-change: transform, opacity;
+            animation: rotateRing 20s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .aperture-ring::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+        }
+
+        .aperture-ring::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+        }
+
+        /* ===== Lens-Flare ===== */
+        .lens-flare {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 70%);
+            top: 40%;
+            left: 70%;
+            transform: translateZ(0);
+            will-change: transform, opacity;
+            animation: flareMove 12s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .lens-flare::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: flarePulse 2s ease-in-out infinite;
+        }
+
+        /* ===== Shutter Effekt ===== */
+        .shutter-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 80%);
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            transform: translateZ(0);
+            will-change: opacity;
+            animation: shutterPulse 6s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            padding: 2rem;
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        /* ===== Hero Text ===== */
+        .hero-title {
+            font-family: 'Crimson Text', serif;
+            font-size: 3.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease 0.5s forwards;
+            text-shadow: 0 0 15px rgba(0, 0, 0, 0.7);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease 0.7s forwards;
+            line-height: 1.8;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            opacity: 0;
+            animation: fadeInUp 1s ease 0.9s forwards;
+        }
+
+        .cta-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        /* About Section */
+        .about {
+            padding: 6rem 0;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-text h2 {
+            font-family: 'Crimson Text', serif;
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 2rem;
+        }
+
+        .about-text p {
+            font-size: 1.1rem;
+            color: #4a5568;
+            margin-bottom: 2rem;
+            line-height: 1.8;
+        }
+
+        .services {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .service-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .service-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .service-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .about-image {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .camera-icon {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 8rem;
+            box-shadow: 0 20px 40px rgba(255, 107, 53, 0.3);
+        }
+
+        /* Portfolio Section */
+        .portfolio {
+            padding: 6rem 0;
+            background: white;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-family: 'Crimson Text', serif;
+            font-size: 2.5rem;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .section-title p {
+            font-size: 1.1rem;
+            color: #4a5568;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: #f7fafc;
+            color: #4a5568;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            aspect-ratio: 4/3;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-item.hidden {
+            display: none;
+        }
+
+        .gallery-item {
+            cursor: pointer;
+        }
+
+        /* Lightbox Styles */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-nav:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .lightbox-prev {
+            left: -80px;
+        }
+
+        .lightbox-next {
+            right: -80px;
+        }
+
+        /* Contact Section */
+        .contact {
+            padding: 6rem 0;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        }
+
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+        }
+
+        .contact-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #2d3748;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .contact-item {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .contact-item h3 {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.5rem;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        .contact-item p {
+            color: #4a5568;
+            font-size: 1.1rem;
+        }
+
+        .contact-item a {
+            color: #ff6b35;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .contact-item a:hover {
+            color: #f7931e;
+        }
+
+        /* Footer */
+        .footer {
+            background: #2d3748;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .footer p {
+            margin-bottom: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        .social-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: background 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ===== Keyframes ===== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floatCamera {
+            0%, 100% {
+                transform: translateZ(0) translateY(0);
+            }
+            50% {
+                transform: translateZ(0) translateY(-20px);
+            }
+        }
+
+        @keyframes pulseFrame {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.9;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.05);
+                opacity: 1;
+            }
+        }
+
+        @keyframes rotateRing {
+            0% {
+                transform: translate(-50%, -50%) rotate(0deg) translateZ(0);
+            }
+            100% {
+                transform: translate(-50%, -50%) rotate(360deg) translateZ(0);
+            }
+        }
+
+        @keyframes flareMove {
+            0%, 100% {
+                transform: translateZ(0) translate(0, 0);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateZ(0) translate(15px, -10px);
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes shutterPulse {
+            0%, 100% {
+                opacity: 0;
+            }
+            50% {
+                opacity: 0.1;
+            }
+        }
+
+        @keyframes flarePulse {
+            0%, 100% {
+                opacity: 0.5;
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                opacity: 0.8;
+                transform: translate(-50%, -50%) scale(1.3);
+            }
+        }
+
+        /* Loading States */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .success-message {
+            background: #48bb78;
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .error-message {
+            background: #f56565;
+            color: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero p {
+                font-size: 1.1rem;
+            }
+
+            .about-content,
+            .contact-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .services {
+                grid-template-columns: 1fr;
+            }
+
+            .camera-icon {
+                width: 200px;
+                height: 200px;
+                font-size: 5rem;
+            }
+
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-buttons {
+                gap: 0.5rem;
+            }
+
+            .filter-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .floating-camera {
+                font-size: 4rem;
+                width: 100px;
+                height: 100px;
+            }
+
+            .focus-frame {
+                width: 200px;
+                height: 200px;
+            }
+
+            .aperture-ring {
+                width: 250px;
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav-container {
+                padding: 0 1rem;
+            }
+
+            .hero-content {
+                padding: 1rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .section-title h2 {
+                font-size: 2rem;
+            }
+
+            .lightbox-close {
+                top: 20px;
+                right: 20px;
+            }
+
+            .lightbox-prev {
+                left: 20px;
+            }
+
+            .lightbox-next {
+                right: 20px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <header class="header">
+   <nav class="nav-container"><a href="#home" class="logo" id="logo-text">Enfotocate</a>
+    <ul class="nav-links">
+     <li><a href="#home">Home</a></li>
+     <li><a href="#about">Über mich</a></li>
+     <li><a href="#portfolio">Galerie</a></li>
+     <li><a href="#contact">Kontakt</a></li>
+    </ul><button class="mobile-menu-btn">☰</button>
+   </nav>
+  </header>
+  <main>
+   <section id="home" class="hero">
+    <div class="hero-background"></div><!-- Schwebende Kamera -->
+    <div class="floating-camera">
+     📷
+    </div><!-- Fokusrahmen -->
+    <div class="focus-frame"></div><!-- Blendenring -->
+    <div class="aperture-ring"></div><!-- Lens-Flare -->
+    <div class="lens-flare"></div><!-- Shutter Effekt -->
+    <div class="shutter-effect"></div>
+    <div class="hero-content">
+     <h1 id="welcome-text" class="hero-title">Willkommen bei Enfotocate.</h1>
+     <p id="hero-subtitle">Ich bin Tobias Benito Epp – 16 Jahre alt und leidenschaftlicher Fotograf. Ich liebe es, besondere Momente einzufangen.</p><a href="#portfolio" class="cta-button" id="cta-button-text">Meine Fotos ansehen</a>
+    </div>
+   </section>
+   <section id="about" class="about">
+    <div class="container">
+     <div class="about-content">
+      <div class="about-text">
+       <h2 id="about-title">Über mich</h2>
+       <p>Als junger Fotograf mit großer Leidenschaft spezialisiere ich mich auf Hochzeiten, Verlobungen, Gemeindeveranstaltungen und Naturfotografie. Ich liebe es, besondere Momente und die Schönheit des Lebens einzufangen.</p>
+       <div class="services">
+        <div class="service-item">
+         <div class="service-icon">
+          💒
+         </div><span>Hochzeiten</span>
+        </div>
+        <div class="service-item">
+         <div class="service-icon">
+          💍
+         </div><span>Verlobungen</span>
+        </div>
+        <div class="service-item">
+         <div class="service-icon">
+          🏘️
+         </div><span>Gemeinde</span>
+        </div>
+        <div class="service-item">
+         <div class="service-icon">
+          🌿
+         </div><span>Natur</span>
+        </div>
+       </div>
+      </div>
+      <div class="about-image">
+       <div class="camera-icon">
+        📷
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+   <section id="portfolio" class="portfolio">
+    <div class="container">
+     <div class="section-title">
+      <h2 id="portfolio-title">Portfolio</h2>
+      <p id="portfolio-subtitle">Entdecke eine Auswahl meiner liebsten Aufnahmen – jedes Bild erzählt seine eigene Geschichte.</p>
+     </div>
+     <div class="filter-buttons"><button class="filter-btn active" data-filter="all">Alle</button> <button class="filter-btn" data-filter="weddings">Hochzeiten</button> <button class="filter-btn" data-filter="portraits">Porträts</button> <button class="filter-btn" data-filter="nature">Natur</button> <button class="filter-btn" data-filter="community">Gemeinde</button>
+     </div>
+     <div class="gallery" id="gallery"><!-- Wedding Images -->
+      <div class="gallery-item" data-category="weddings"><img src="https://i.imgur.com/D3ziK9T.jpg" alt="Wedding Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="weddings"><img src="https://i.imgur.com/4bjpcqA.jpg" alt="Wedding Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="weddings"><img src="https://i.imgur.com/ASoT5Dw.jpg" alt="Wedding Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="weddings"><img src="https://i.imgur.com/MzDuiun.jpg" alt="Wedding Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div><!-- Portrait Images -->
+      <div class="gallery-item" data-category="portraits"><img src="https://i.imgur.com/HHu5yrq.jpg" alt="Portrait Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="portraits"><img src="https://i.imgur.com/ueXGB9u.jpg" alt="Portrait Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="portraits"><img src="https://i.imgur.com/QOWCUmx.jpg" alt="Portrait Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="portraits"><img src="https://i.imgur.com/QPMiTwT.jpg" alt="Portrait Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="portraits"><img src="https://i.imgur.com/XTD59nK.jpg" alt="Portrait Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div><!-- Nature Images -->
+      <div class="gallery-item" data-category="nature"><img src="https://i.imgur.com/vxQMIbT.jpg" alt="Nature Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="nature"><img src="https://i.imgur.com/QGfsO6j.jpg" alt="Nature Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="nature"><img src="https://i.imgur.com/euQscyt.jpg" alt="Nature Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="nature"><img src="https://i.imgur.com/B71nASD.jpg" alt="Nature Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="nature"><img src="https://i.imgur.com/0ftKIa1.jpg" alt="Nature Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div><!-- Community Images -->
+      <div class="gallery-item" data-category="community"><img src="https://i.imgur.com/4vxoXNJ.jpg" alt="Community Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="community"><img src="https://i.imgur.com/8J4Ptat.jpg" alt="Community Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="community"><img src="https://i.imgur.com/Il5aSP4.jpg" alt="Community Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+      <div class="gallery-item" data-category="community"><img src="https://i.imgur.com/87jzt6z.jpg" alt="Community Photography" onerror="this.src=''; this.alt='Image failed to load'; this.style.display='none';">
+      </div>
+     </div>
+    </div>
+   </section>
+   <section id="contact" class="contact">
+    <div class="container">
+     <div class="section-title">
+      <h2 id="contact-title">Kontakt</h2>
+      <p>Lass uns über dein nächstes Fotoshooting sprechen!</p>
+     </div>
+     <div class="contact-content">
+      <div class="contact-form">
+       <form id="contact-form">
+        <div class="form-group"><label for="name">Name</label> <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-group"><label for="email">E-Mail</label> <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group"><label for="message">Nachricht</label> <textarea id="message" name="message" required placeholder="Erzähl mir von deinem Projekt..."></textarea>
+        </div><button type="submit" class="submit-btn" id="submit-btn">Nachricht senden</button>
+       </form>
+       <div id="form-messages"></div>
+      </div>
+      <div class="contact-info">
+       <div class="contact-item">
+        <h3>E-Mail</h3>
+        <p><a href="mailto:enfotocate@gmail.com" id="contact-email">enfotocate@gmail.com</a></p>
+       </div>
+       <div class="contact-item">
+        <h3>Telefon</h3>
+        <p><a href="tel:+59898660069" id="contact-phone">+598 98660069</a></p>
+       </div>
+       <div class="contact-item">
+        <h3>Social Media</h3>
+        <p id="social-handle">@enfotocate</p>
+        <p>Instagram • TikTok</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+  </main>
+  <footer class="footer">
+   <div class="container">
+    <p>© 2024 Enfotocate - Tobias Benito Epp. Alle Rechte vorbehalten.</p>
+    <div class="social-links"><a href="#" target="_blank" rel="noopener noreferrer">📷</a> <a href="#" target="_blank" rel="noopener noreferrer">🎵</a>
+    </div>
+   </div>
+  </footer><!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+   <div class="lightbox-content"><button class="lightbox-close" id="lightbox-close">×</button> <button class="lightbox-nav lightbox-prev" id="lightbox-prev">‹</button> <img id="lightbox-img" src="" alt=""> <button class="lightbox-nav lightbox-next" id="lightbox-next">›</button>
+   </div>
+  </div>
+  <script>
+        // Configuration object
+        const defaultConfig = {
+            logo_text: "Enfotocate",
+            welcome_text: "Willkommen bei Enfotocate.",
+            hero_subtitle: "Ich bin Tobias Benito Epp – 16 Jahre alt und leidenschaftlicher Fotograf. Ich liebe es, besondere Momente einzufangen.",
+            cta_button_text: "Meine Fotos ansehen",
+            about_title: "Über mich",
+            portfolio_title: "Portfolio",
+            portfolio_subtitle: "Entdecke eine Auswahl meiner liebsten Aufnahmen – jedes Bild erzählt seine eigene Geschichte.",
+            contact_title: "Kontakt",
+            contact_email: "enfotocate@gmail.com",
+            contact_phone: "+598 98660069",
+            social_handle: "@enfotocate",
+            primary_color: "#ff6b35",
+            secondary_color: "#f7931e",
+            accent_color: "#ffb347",
+            background_color: "#f7fafc",
+            text_color: "#2d3748",
+            font_family: "Inter",
+            font_size: 16
+        };
+
+        // Data SDK setup
+        let currentMessages = [];
+        let messageCount = 0;
+
+        const dataHandler = {
+            onDataChanged(data) {
+                currentMessages = data;
+                messageCount = data.length;
+            }
+        };
+
+        // Gallery filtering and lightbox
+        let currentImageIndex = 0;
+        let visibleImages = [];
+
+        function initGallery() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const galleryItems = document.querySelectorAll('.gallery-item');
+
+            // Update visible images array
+            function updateVisibleImages() {
+                visibleImages = Array.from(galleryItems).filter(item => !item.classList.contains('hidden'));
+            }
+
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const filter = button.getAttribute('data-filter');
+                    
+                    // Update active button
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    // Filter gallery items
+                    galleryItems.forEach(item => {
+                        if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                            item.classList.remove('hidden');
+                        } else {
+                            item.classList.add('hidden');
+                        }
+                    });
+
+                    updateVisibleImages();
+                });
+            });
+
+            // Initialize visible images
+            updateVisibleImages();
+
+            // Add click listeners to gallery items
+            galleryItems.forEach((item, index) => {
+                item.addEventListener('click', () => {
+                    if (!item.classList.contains('hidden')) {
+                        const img = item.querySelector('img');
+                        if (img && img.src) {
+                            currentImageIndex = visibleImages.indexOf(item);
+                            openLightbox(img.src, img.alt);
+                        }
+                    }
+                });
+            });
+        }
+
+        // Lightbox functionality
+        function openLightbox(src, alt) {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            
+            lightboxImg.src = src;
+            lightboxImg.alt = alt;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function showPrevImage() {
+            if (visibleImages.length > 0) {
+                currentImageIndex = (currentImageIndex - 1 + visibleImages.length) % visibleImages.length;
+                const img = visibleImages[currentImageIndex].querySelector('img');
+                if (img && img.src) {
+                    document.getElementById('lightbox-img').src = img.src;
+                    document.getElementById('lightbox-img').alt = img.alt;
+                }
+            }
+        }
+
+        function showNextImage() {
+            if (visibleImages.length > 0) {
+                currentImageIndex = (currentImageIndex + 1) % visibleImages.length;
+                const img = visibleImages[currentImageIndex].querySelector('img');
+                if (img && img.src) {
+                    document.getElementById('lightbox-img').src = img.src;
+                    document.getElementById('lightbox-img').alt = img.alt;
+                }
+            }
+        }
+
+        // Contact form handling
+        async function handleContactForm(event) {
+            event.preventDefault();
+            
+            if (messageCount >= 999) {
+                showMessage('Maximale Anzahl von 999 Nachrichten erreicht. Bitte kontaktieren Sie uns direkt per E-Mail.', 'error');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            const formMessages = document.getElementById('form-messages');
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Wird gesendet...';
+            submitBtn.classList.add('loading');
+
+            const formData = new FormData(event.target);
+            const messageData = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                message: formData.get('message'),
+                timestamp: new Date().toISOString()
+            };
+
+            try {
+                const result = await window.dataSdk.create(messageData);
+                
+                if (result.isOk) {
+                    showMessage('Vielen Dank! Ihre Nachricht wurde erfolgreich gesendet.', 'success');
+                    event.target.reset();
+                } else {
+                    showMessage('Es gab ein Problem beim Senden Ihrer Nachricht. Bitte versuchen Sie es erneut.', 'error');
+                }
+            } catch (error) {
+                showMessage('Es gab ein Problem beim Senden Ihrer Nachricht. Bitte versuchen Sie es erneut.', 'error');
+            } finally {
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Nachricht senden';
+                submitBtn.classList.remove('loading');
+            }
+        }
+
+        function showMessage(message, type) {
+            const formMessages = document.getElementById('form-messages');
+            formMessages.innerHTML = `<div class="${type}-message">${message}</div>`;
+            
+            // Clear message after 5 seconds
+            setTimeout(() => {
+                formMessages.innerHTML = '';
+            }, 5000);
+        }
+
+        // Smooth scrolling for navigation
+        function initSmoothScrolling() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+        }
+
+        // Render function for Element SDK
+        async function render(config) {
+            const customFont = config.font_family || defaultConfig.font_family;
+            const baseSize = config.font_size || defaultConfig.font_size;
+            const primaryColor = config.primary_color || defaultConfig.primary_color;
+            const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+            const accentColor = config.accent_color || defaultConfig.accent_color;
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+
+            // Update text content
+            document.getElementById('logo-text').textContent = config.logo_text || defaultConfig.logo_text;
+            document.getElementById('welcome-text').textContent = config.welcome_text || defaultConfig.welcome_text;
+            document.getElementById('hero-subtitle').textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+            document.getElementById('cta-button-text').textContent = config.cta_button_text || defaultConfig.cta_button_text;
+            document.getElementById('about-title').textContent = config.about_title || defaultConfig.about_title;
+            document.getElementById('portfolio-title').textContent = config.portfolio_title || defaultConfig.portfolio_title;
+            document.getElementById('portfolio-subtitle').textContent = config.portfolio_subtitle || defaultConfig.portfolio_subtitle;
+            document.getElementById('contact-title').textContent = config.contact_title || defaultConfig.contact_title;
+            document.getElementById('contact-email').textContent = config.contact_email || defaultConfig.contact_email;
+            document.getElementById('contact-email').href = `mailto:${config.contact_email || defaultConfig.contact_email}`;
+            document.getElementById('contact-phone').textContent = config.contact_phone || defaultConfig.contact_phone;
+            document.getElementById('contact-phone').href = `tel:${(config.contact_phone || defaultConfig.contact_phone).replace(/\s/g, '')}`;
+            document.getElementById('social-handle').textContent = config.social_handle || defaultConfig.social_handle;
+
+            // Update colors
+            document.documentElement.style.setProperty('--primary-color', primaryColor);
+            document.documentElement.style.setProperty('--secondary-color', secondaryColor);
+            document.documentElement.style.setProperty('--accent-color', accentColor);
+            document.documentElement.style.setProperty('--background-color', backgroundColor);
+            document.documentElement.style.setProperty('--text-color', textColor);
+
+            // Update fonts
+            const fontStack = `${customFont}, Inter, sans-serif`;
+            document.body.style.fontFamily = fontStack;
+            
+            // Update font sizes proportionally
+            document.documentElement.style.setProperty('--base-font-size', `${baseSize}px`);
+            document.documentElement.style.setProperty('--large-font-size', `${baseSize * 1.5}px`);
+            document.documentElement.style.setProperty('--xlarge-font-size', `${baseSize * 2}px`);
+            document.documentElement.style.setProperty('--small-font-size', `${baseSize * 0.85}px`);
+        }
+
+        // Element SDK capabilities
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.primary_color || defaultConfig.primary_color,
+                        set: (value) => {
+                            config.primary_color = value;
+                            window.elementSdk.setConfig({ primary_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.secondary_color || defaultConfig.secondary_color,
+                        set: (value) => {
+                            config.secondary_color = value;
+                            window.elementSdk.setConfig({ secondary_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.accent_color || defaultConfig.accent_color,
+                        set: (value) => {
+                            config.accent_color = value;
+                            window.elementSdk.setConfig({ accent_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            config.background_color = value;
+                            window.elementSdk.setConfig({ background_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            config.text_color = value;
+                            window.elementSdk.setConfig({ text_color: value });
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: {
+                    get: () => config.font_family || defaultConfig.font_family,
+                    set: (value) => {
+                        config.font_family = value;
+                        window.elementSdk.setConfig({ font_family: value });
+                    }
+                },
+                fontSizeable: {
+                    get: () => config.font_size || defaultConfig.font_size,
+                    set: (value) => {
+                        config.font_size = value;
+                        window.elementSdk.setConfig({ font_size: value });
+                    }
+                }
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["logo_text", config.logo_text || defaultConfig.logo_text],
+                ["welcome_text", config.welcome_text || defaultConfig.welcome_text],
+                ["hero_subtitle", config.hero_subtitle || defaultConfig.hero_subtitle],
+                ["cta_button_text", config.cta_button_text || defaultConfig.cta_button_text],
+                ["about_title", config.about_title || defaultConfig.about_title],
+                ["portfolio_title", config.portfolio_title || defaultConfig.portfolio_title],
+                ["portfolio_subtitle", config.portfolio_subtitle || defaultConfig.portfolio_subtitle],
+                ["contact_title", config.contact_title || defaultConfig.contact_title],
+                ["contact_email", config.contact_email || defaultConfig.contact_email],
+                ["contact_phone", config.contact_phone || defaultConfig.contact_phone],
+                ["social_handle", config.social_handle || defaultConfig.social_handle]
+            ]);
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', async function() {
+            // Initialize Data SDK
+            if (window.dataSdk) {
+                const initResult = await window.dataSdk.init(dataHandler);
+                if (!initResult.isOk) {
+                    console.error("Failed to initialize data SDK");
+                }
+            }
+
+            // Initialize Element SDK
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig,
+                    render,
+                    mapToCapabilities,
+                    mapToEditPanelValues
+                });
+            }
+
+            // Initialize gallery filtering
+            initGallery();
+
+            // Initialize smooth scrolling
+            initSmoothScrolling();
+
+            // Add contact form event listener
+            document.getElementById('contact-form').addEventListener('submit', handleContactForm);
+
+            // Add lightbox event listeners
+            document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+            document.getElementById('lightbox-prev').addEventListener('click', showPrevImage);
+            document.getElementById('lightbox-next').addEventListener('click', showNextImage);
+
+            // Close lightbox when clicking outside image
+            document.getElementById('lightbox').addEventListener('click', (e) => {
+                if (e.target.id === 'lightbox') {
+                    closeLightbox();
+                }
+            });
+
+            // Keyboard navigation for lightbox
+            document.addEventListener('keydown', (e) => {
+                const lightbox = document.getElementById('lightbox');
+                if (lightbox.classList.contains('active')) {
+                    if (e.key === 'Escape') {
+                        closeLightbox();
+                    } else if (e.key === 'ArrowLeft') {
+                        showPrevImage();
+                    } else if (e.key === 'ArrowRight') {
+                        showNextImage();
+                    }
+                }
+            });
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'992b3070b1b8414b',t:'MTc2MTE1OTExOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
